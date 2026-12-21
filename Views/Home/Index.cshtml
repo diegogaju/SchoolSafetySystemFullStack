@@ -1,0 +1,85 @@
+﻿@model SchoolSafetyManagementSystem.ViewModels.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Dashboard";
+    var categoryLabels = Model.CategorySummaries.Select(item => item.CategoryName).ToArray();
+    var categoryValues = Model.CategorySummaries.Select(item => item.IncidentCount).ToArray();
+    var statusLabels = Model.StatusSummaries.Select(item => item.StatusName).ToArray();
+    var statusValues = Model.StatusSummaries.Select(item => item.IncidentCount).ToArray();
+}
+
+<div class="welcome-panel">
+    <h1>Good to see you, @((User.FindFirst("DisplayName")?.Value ?? User.Identity?.Name?.Split('@')[0] ?? "team").Split(' ')[0])</h1>
+    <p>Keep your school community safe by monitoring open incidents, reviewing response progress and documenting every outcome.</p>
+    <a asp-controller="Incidents" asp-action="Create" class="btn"><i class="bi bi-plus-lg me-2"></i>Report new incident</a>
+</div>
+
+<div class="stat-grid">
+    <div class="stat-card blue"><div class="stat-top"><span class="stat-label">Total incidents</span><span class="stat-icon"><i class="bi bi-clipboard2-data-fill"></i></span></div><div class="stat-value">@Model.TotalIncidents</div></div>
+    <div class="stat-card purple"><div class="stat-top"><span class="stat-label">Reported</span><span class="stat-icon"><i class="bi bi-inbox-fill"></i></span></div><div class="stat-value">@Model.ReportedIncidents</div></div>
+    <div class="stat-card orange"><div class="stat-top"><span class="stat-label">Under review</span><span class="stat-icon"><i class="bi bi-search"></i></span></div><div class="stat-value">@Model.UnderReviewIncidents</div></div>
+    <div class="stat-card teal"><div class="stat-top"><span class="stat-label">In progress</span><span class="stat-icon"><i class="bi bi-arrow-repeat"></i></span></div><div class="stat-value">@Model.InProgressIncidents</div></div>
+    <div class="stat-card green"><div class="stat-top"><span class="stat-label">Resolved</span><span class="stat-icon"><i class="bi bi-check2-circle"></i></span></div><div class="stat-value">@Model.ResolvedIncidents</div></div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-xl-5">
+        <section class="surface-card h-100">
+            <div class="surface-card-header"><div><h2>Incidents by category</h2><span>Distribution across safety areas</span></div><i class="bi bi-pie-chart-fill text-primary"></i></div>
+            <div class="surface-card-body"><div class="chart-container"><canvas id="categoryChart"></canvas></div></div>
+        </section>
+    </div>
+    <div class="col-xl-7">
+        <section class="surface-card h-100">
+            <div class="surface-card-header"><div><h2>Incident status</h2><span>Current response pipeline</span></div><i class="bi bi-bar-chart-fill text-primary"></i></div>
+            <div class="surface-card-body"><div class="chart-container"><canvas id="statusChart"></canvas></div></div>
+        </section>
+    </div>
+</div>
+
+<section class="surface-card table-card">
+    <div class="surface-card-header"><div><h2>Recent incidents</h2><span>Latest activity recorded in the system</span></div><a asp-controller="Incidents" asp-action="Index" class="btn btn-sm btn-outline-primary">View all <i class="bi bi-arrow-up-right ms-1"></i></a></div>
+    @if (Model.RecentIncidents.Count == 0)
+    {
+        <div class="empty-state"><i class="bi bi-clipboard2-plus"></i><p>No incidents have been reported yet.</p><a asp-controller="Incidents" asp-action="Create" class="btn btn-primary mt-3">Create first incident</a></div>
+    }
+    else
+    {
+        <div class="table-responsive"><table class="table modern-table align-middle">
+            <thead><tr><th>Reference</th><th>Category</th><th>Location</th><th>Severity</th><th>Status</th><th>Date</th></tr></thead>
+            <tbody>
+            @foreach (var incident in Model.RecentIncidents)
+            {
+                <tr>
+                    <td><a asp-controller="Incidents" asp-action="Details" asp-route-id="@incident.IncidentId" class="reference-link">@incident.IncidentReference</a><div class="muted-text">@incident.Title</div></td>
+                    <td>@incident.Category?.Name</td>
+                    <td>@(incident.LocationReference?.Name ?? incident.Location)</td>
+                    <td><span class="severity-badge severity-@incident.Severity.ToString().ToLowerInvariant()">@incident.Severity</span></td>
+                    <td><span class="status-badge status-@incident.Status.ToString().ToLowerInvariant()">@incident.Status</span></td>
+                    <td>@incident.IncidentDate.ToString("dd MMM yyyy")</td>
+                </tr>
+            }
+            </tbody>
+        </table></div>
+    }
+</section>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script>
+        const chartFont = { family: 'DM Sans', size: 12 };
+        const categoryLabels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(categoryLabels));
+        const categoryValues = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(categoryValues));
+        const statusLabels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(statusLabels));
+        const statusValues = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(statusValues));
+        const categoryCanvas = document.getElementById('categoryChart');
+        const statusCanvas = document.getElementById('statusChart');
+
+        if (categoryCanvas && categoryValues.length) {
+            new Chart(categoryCanvas, { type: 'doughnut', data: { labels: categoryLabels, datasets: [{ data: categoryValues, backgroundColor: ['#2563EB', '#7C3AED', '#0D9488', '#F59E0B', '#F97316'], borderWidth: 0, hoverOffset: 8 }] }, options: { maintainAspectRatio: false, cutout: '68%', plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, padding: 18, font: chartFont } } } } });
+        }
+        if (statusCanvas && statusValues.length) {
+            new Chart(statusCanvas, { type: 'bar', data: { labels: statusLabels, datasets: [{ data: statusValues, backgroundColor: ['#2563EB', '#F59E0B', '#7C3AED', '#0D9488', '#94A3B8'], borderRadius: 8, maxBarThickness: 42 }] }, options: { maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0, font: chartFont }, grid: { color: '#E2E8F0' } }, x: { grid: { display: false }, ticks: { font: chartFont } } }, plugins: { legend: { display: false } } } });
+        }
+    </script>
+}

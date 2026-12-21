@@ -1,0 +1,225 @@
+SCHOOL SAFETY MANAGEMENT SYSTEM
+PROJECT REPORT
+
+Project type: ASP.NET Core web application
+Target framework: .NET 10
+Data platform: MySQL with Entity Framework Core
+
+1. INTRODUCTION
+
+The School Safety Management System is a web-based application for recording, monitoring, and managing safety incidents within a school environment. Schools may receive reports about accidents, injuries, bullying, unsafe facilities, security threats, and other events. If these reports are kept in informal notes, spreadsheets, emails, or paper files, it can become difficult to find previous incidents, identify recurring problems, track the progress of a response, and confirm how an incident was resolved.
+
+This project provides a central system for authorized users to record incident information and follow each incident through a defined status process. The application stores incident details in a relational MySQL database and presents the information through a Bootstrap-based web interface. It also provides a dashboard containing summary information so that safety staff can quickly understand the current workload and recent activity.
+
+The implemented project uses ASP.NET Core MVC controllers and Razor views. It is not a standalone mobile application and it does not currently provide a separate public reporting portal. Access to the main dashboard and incident management functions is protected by authentication.
+
+2. PROBLEM STATEMENT
+
+School safety information needs to be accurate, available, and organized. A safety coordinator or administrator should be able to answer questions such as:
+
+- What incidents have been reported?
+- Where and when did an incident occur?
+- What category and severity does the incident have?
+- Is the incident still being reviewed or is it resolved?
+- What actions were taken and what was the outcome?
+- Which staff member recorded the incident?
+- Are particular categories or locations appearing repeatedly?
+
+Without a dedicated information system, these questions may require searching multiple sources. Manual processes also increase the risk of duplicated references, incomplete records, inconsistent categories, and unauthorized changes. The project addresses these problems by providing a consistent form, controlled status and severity values, lookup data for categories and locations, validation rules, searchable incident records, and role-based deletion protection.
+
+3. PROJECT OBJECTIVES
+
+The main objectives of the project are:
+
+1. To provide a secure login-based system for authorized school safety users.
+2. To allow users to create a complete safety incident record.
+3. To store incident data in a structured relational database.
+4. To support viewing, searching, filtering, editing, and deleting incident records.
+5. To classify incidents by category, status, severity, and location.
+6. To record follow-up information such as witnesses, actions taken, outcome, and resolution notes.
+7. To provide a dashboard with incident totals, status counts, category summaries, and recent incidents.
+8. To reduce invalid or incomplete data through server-side validation and database constraints.
+9. To restrict sensitive operations, particularly deletion, to users in the Administrator role.
+10. To provide a foundation that can be extended with reporting, notifications, and additional administrative functions.
+
+4. SYSTEM ARCHITECTURE AND TECHNOLOGY
+
+The application targets .NET 10 and is configured as an ASP.NET Core web project. It uses the Model-View-Controller pattern. Controllers receive requests and coordinate application logic, models represent the domain and database entities, and Razor views generate the HTML interface. Bootstrap is used for responsive layout and common interface components.
+
+Entity Framework Core is used as the data access layer. The project uses the Pomelo.EntityFrameworkCore.MySql provider to connect to MySQL. The ApplicationDbContext inherits from IdentityDbContext<ApplicationUser>, which allows the application data and ASP.NET Core Identity data to be managed through the same Entity Framework Core context.
+
+The application startup configuration registers MVC, the MySQL database context, ASP.NET Core Identity, roles, and Entity Framework stores. Authentication and authorization middleware are enabled in the request pipeline. The default route leads to the authenticated home dashboard, while unauthenticated users are directed to the account login page when they attempt to access protected functions.
+
+5. DATABASE DESIGN
+
+The database is relational and is represented in the application by Entity Framework Core migrations. The main business table is Incidents. Supporting tables store categories and locations, while ASP.NET Core Identity tables store users, roles, and authentication information.
+
+5.1 Incidents table
+
+The Incidents table stores the main report for each safety event. Its primary key is IncidentId. IncidentReference is a required unique reference with a maximum length of 20 characters. The table also stores the title, description, incident date and time, reporter name, optional reporter contact, category, location, status, severity, resolution notes, creation time, and optional update time.
+
+Status is represented by the IncidentStatus enumeration and includes Reported, UnderReview, InProgress, Resolved, and Closed. Severity is represented by IncidentSeverity and includes Low, Medium, High, and Critical. In the database, these enum values are converted to strings with configured length limits, which makes the stored values easier to understand than numeric enum values.
+
+The incident can reference an IncidentCategory, a Location, and the ApplicationUser who reported it. ReportedByUserId is optional, so an incident can remain in the database even if the associated user record is removed. CreatedAt and UpdatedAt provide basic record history information.
+
+5.2 IncidentCategories table
+
+IncidentCategories contains reusable classifications for incidents. It has a primary key named CategoryId, a unique required Name, an optional Description, and an IsActive flag. The current seed data contains five categories: Accident or Injury, Bullying, Unsafe Facility, Security Threat, and Other. Categories are loaded into incident forms from active records.
+
+There is a one-to-many relationship between IncidentCategory and Incident: one category can be assigned to many incidents, while each incident has one required category. Deletion of a category is restricted when incidents depend on it, which helps preserve referential integrity.
+
+5.3 Locations table
+
+Locations stores reusable school locations. It contains LocationId, a unique required Name, an IsActive flag, and a collection of related incidents. The seeded locations are Main Building, Science Laboratory, Sports Field, Playground, and Other.
+
+An incident has an optional LocationId foreign key and also stores the selected location name in the Location field. The foreign-key relationship allows the application to use controlled location values while retaining a readable location value in the incident record. Location deletion is restricted when related incident records exist.
+
+5.4 IncidentDetails table
+
+IncidentDetails stores optional follow-up information separately from the main incident record. It contains IncidentDetailId, IncidentId, Witnesses, ActionsTaken, and Outcome. The relationship between Incident and IncidentDetail is one-to-one. The IncidentId index is unique, ensuring that an incident has no more than one detail record. Detail records are deleted automatically when the related incident is deleted.
+
+5.5 Identity tables and relationships
+
+ASP.NET Core Identity provides tables such as AspNetUsers and AspNetRoles. ApplicationUser extends IdentityUser with a required DisplayName property. An application user may be associated with multiple incidents through the ReportedByUser relationship. The application seeds the Administrator and SafetyStaff roles and can seed users from configuration settings. Password configuration requires a minimum length of eight characters, a digit, and a non-alphanumeric character.
+
+5.6 Integrity and validation
+
+The design uses primary keys, foreign keys, unique indexes, required properties, maximum string lengths, and restricted delete behavior. The application also checks for duplicate incident references before creating or editing a record. These controls reduce duplication and protect the consistency of the data.
+
+6. APPLICATION FEATURES
+
+6.1 Authentication and authorization
+
+The login page accepts an email address and password and supports a Remember Me option. Passwords are checked by ASP.NET Core Identity before a short-lived six-digit OTP challenge is created. The OTP event is published to the configured RabbitMQ queue named school-safety-otp and the same code is sent to the user through the configured SMTP email service. The user must verify the emailed OTP before the Identity session is created. Successful verification redirects to the dashboard or to the originally requested local URL. Invalid credentials, invalid OTP values, unavailable email delivery, and expired challenges produce validation messages. Users can log out through the navigation bar. The dashboard and incident controller require authentication.
+
+The Administrator role is required for incident deletion. This prevents ordinary authenticated staff from permanently removing incident records. The application also uses anti-forgery validation on POST actions such as login, logout, create, edit, and delete.
+
+6.2 Dashboard
+
+The home dashboard displays the total number of incidents and counts for reported, under-review, in-progress, and resolved incidents. It presents a summary grouped by category and lists the five most recent incidents ordered by incident date. A Report incident button provides a direct route to the create form, and a View all link opens the incident list.
+
+6.3 Incident creation
+
+Authorized users can create an incident using a structured form. The form collects an incident reference, title, description, date and time, location, reporter information, category, status, severity, resolution notes, witnesses, actions taken, and outcome. Categories and locations are displayed as selectable lists based on active lookup records.
+
+When a record is created, the application trims text values, records the current authenticated user, sets CreatedAt using UTC time, creates the related IncidentDetail record, and saves the complete record to the database. A success message is displayed after the user is redirected to the incident list.
+
+6.4 Incident list, search, and filtering
+
+The incident list displays reference, title, category, location, date, status, severity, and available actions. Users can search by incident reference, title, or location. They can also filter the list by status and category. Results are ordered with the most recent incident first.
+
+6.5 Details, editing, and deletion
+
+The details page displays the complete incident record, including reporter information, description, resolution notes, witnesses, actions taken, and outcome. Users can edit existing records. The edit process reuses the validation rules and updates the UpdatedAt value. It also creates a detail record if one does not already exist. Administrators can open a confirmation page and permanently delete an incident; deleting the incident also cascades to its related detail record.
+
+6.6 Reporting, user interface, and validation
+
+The interface uses Razor views, Bootstrap, Bootstrap Icons, Chart.js, custom CSS, and JavaScript for a responsive SafeTrack administration experience. The redesigned interface uses a deep navy sidebar, electric blue and purple accents, teal/orange status highlights, white cards, responsive tables, a live welcome dashboard, category/status charts, and mobile navigation. The incident list provides a CSV download that respects the current search, status, and category filters. The incident details page provides a print-friendly report that can be printed or saved as PDF through the browser. Read-only Categories and Locations pages expose the active lookup data used by incident forms.
+
+Validation is performed at both the view-model and controller/database levels. The implemented rules include required incident reference, title, description, date, location, reporter, and category; maximum lengths for text fields; an incident reference format containing letters, numbers, hyphens, or slashes; unique incident references; active category and valid location checks; no future incident dates; and a requirement for resolution notes when an incident is marked Closed. Anti-forgery tokens protect state-changing POST requests. Invalid submissions return the form with validation errors instead of saving incomplete data.
+
+For assessment purposes, the validation rules can be grouped as follows:
+
+Business validation rules:
+1. An incident must have a valid reference, title, description, reporter, category, location, status, and severity.
+2. Incident references must be unique.
+3. Incident references must use the permitted letters, numbers, hyphen, and slash format.
+4. The incident date cannot be in the future.
+5. A Closed incident must include resolution notes.
+
+Technical validation and security rules:
+1. Data annotation length and required-field validation protects model input boundaries.
+2. Category and location IDs must refer to active database records.
+3. Database primary keys, foreign keys, unique indexes, and restricted delete behavior protect data integrity.
+4. Anti-forgery tokens protect all state-changing form submissions.
+5. Authentication, Administrator authorization, six-digit OTP format, and five-minute OTP expiry protect access to sensitive operations.
+
+6.7 Administrator user management
+
+Administrators can view the user directory, create accounts with a real email address, assign the Administrator or SafetyStaff role, and update a user’s display name, email, or role. The feature uses ASP.NET Core Identity UserManager and RoleManager rather than writing directly to Identity tables. Users are not deleted because incident records may reference them and must remain auditable. An administrator cannot remove their own final Administrator role.
+
+7. TESTING AND VERIFICATION
+
+No separate automated test project or test files were present in the inspected workspace. Therefore, this report does not claim that unit tests or automated integration tests have been executed. Build diagnostics and source/migration inspection were used to verify the implemented paths. Runtime database, RabbitMQ, SMTP, responsive layout, and browser chart tests should be executed in the development environment with the corresponding services configured.
+
+The following manual test cases provide the verification evidence required for the implemented behavior:
+
+Test 1: Login with valid credentials
+Expected result: The user is authenticated and redirected to the dashboard or requested local page.
+
+Test 2: Login with invalid credentials
+Expected result: The login page remains visible and shows an invalid email address or password message.
+
+Test 3: Access a protected page while logged out
+Expected result: The user is redirected to the configured login path.
+
+Test 4: Complete OTP login verification
+Expected result: Correct password validation redirects to the OTP page, a six-digit event is published to RabbitMQ, an incorrect or expired code is rejected, and the correct code creates the authenticated session.
+
+Test 5: Create a valid incident
+Expected result: The incident and its follow-up details are stored, and the list shows a success message.
+
+Test 6: Submit invalid incident data
+Expected result: Required-field, length, format, future-date, inactive-category, invalid-location, and closed-without-resolution validation messages are shown and no invalid record is saved.
+
+Test 7: Use a duplicate incident reference
+Expected result: The request is rejected with a duplicate-reference validation message.
+
+Test 8: Search and filter incidents
+Expected result: The list returns only records matching the search term, selected status, and/or selected category.
+
+Test 9: Edit an incident
+Expected result: The changed values and follow-up details are saved and UpdatedAt is set.
+
+Test 10: Delete as SafetyStaff
+Expected result: Access to the delete action is denied because deletion requires the Administrator role.
+
+Test 11: Delete as Administrator
+Expected result: The confirmation page is available and the incident is removed after confirmation; related detail data is also removed through cascade behavior.
+
+Test 12: Dashboard summaries
+Expected result: Total, status, category, and recent-incident information reflects the records stored in the database.
+
+Test 13: Database migration and seed data
+Expected result: The migrations create the required tables, relationships, indexes, and initial categories and locations.
+
+Test 14: Download filtered CSV
+Expected result: The browser downloads a CSV file containing the selected incident fields and only the records matching the active filters.
+
+Test 15: Print an incident report
+Expected result: The print view shows the complete incident and follow-up information; the browser print dialog can print or save the report as PDF.
+
+Test 16: Create a user as Administrator
+Expected result: A valid user with a unique real email, valid password, display name, and selected role is created and appears in the user directory.
+
+Test 17: Reject invalid or duplicate user data
+Expected result: Invalid email, weak password, unsupported role, duplicate email, or missing display name is rejected with validation messages.
+
+Test 18: Protect user management from SafetyStaff
+Expected result: A SafetyStaff user receives Access Denied when attempting to open the Users controller.
+
+Test 19: Edit user role and email
+Expected result: An Administrator can update a user’s profile and role, and the new email becomes the destination for future OTP messages.
+
+The application should also be tested in a configured development environment with MySQL available. Manual tests should be repeated with empty data, multiple incidents, boundary-length text, invalid location values, and different user roles.
+
+8. LIMITATIONS AND FUTURE ENHANCEMENTS
+
+The current application provides the core incident management workflow, selected CSV and print features, email OTP authentication, and Administrator user management. The following items are proposed future enhancements and are not represented as completed features:
+
+- Add a dedicated automated test project containing unit, integration, and end-to-end tests.
+- Add role-specific policies for more operations, such as restricting status changes or configuration management.
+- Add create/edit administration for categories and locations.
+- Add audit history so that changes to incident fields can be reviewed over time.
+- Add charts, date-range filters, and server-side PDF generation.
+- Connect additional notifications to a real SMS provider and add in-application notifications for critical incidents and overdue actions.
+- Add file or image attachments for evidence, subject to privacy and storage controls.
+- Add pagination for large incident lists and indexes for frequently used searches.
+- Add stronger production configuration practices, including secure secret storage, database backup procedures, and environment-specific connection strings.
+- Add privacy, retention, and access policies appropriate for sensitive school safety information.
+
+9. CONCLUSION
+
+The School Safety Management System establishes a structured way to record and manage school safety incidents. Its main strengths are the centralized incident database, controlled categories and locations, status and severity tracking, follow-up details, authenticated access, administrator-only deletion, validation, and dashboard summaries. The relational design supports data integrity through keys, relationships, unique indexes, and migration-based schema management.
+
+The project demonstrates how an ASP.NET Core MVC application, Entity Framework Core, MySQL, ASP.NET Core Identity, SMTP email, and RabbitMQ can be combined to solve a practical school administration problem. The implemented functionality is suitable as a foundation for a larger production system. Before production use, the recommended manual test cases should be executed with real SMTP and RabbitMQ configuration, and automated testing, auditing, reporting, privacy controls, and operational safeguards should be added.

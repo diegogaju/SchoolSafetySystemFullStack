@@ -1,0 +1,13 @@
+@model IEnumerable<SchoolSafetyManagementSystem.Models.IncidentCategory>
+
+@{
+    ViewData["Title"] = "Categories";
+}
+
+<div class="page-heading"><div><h1>Incident categories</h1><p>Controlled classifications used to organize safety reports.</p></div><a asp-controller="Incidents" asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg me-2"></i>Report incident</a></div>
+<div class="row g-3">
+@foreach (var category in Model)
+{
+    <div class="col-md-6 col-xl-4"><div class="surface-card h-100 p-4"><div class="stat-icon mb-3" style="background:#ede9fe;color:#7c3aed;"><i class="bi bi-tag-fill"></i></div><h2 class="h6">@category.Name</h2><p class="muted-text mb-3">@(category.Description ?? "No description provided.")</p><span class="status-badge @(category.IsActive ? "status-resolved" : "status-closed")">@(category.IsActive ? "Active" : "Inactive")</span></div></div>
+}
+</div>

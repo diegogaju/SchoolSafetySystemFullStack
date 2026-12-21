@@ -1,0 +1,38 @@
+@model SchoolSafetyManagementSystem.ViewModels.OtpVerificationViewModel
+
+@{
+    ViewData["Title"] = "Verify login";
+}
+
+<div class="auth-card">
+    <div class="auth-card-body">
+        <div class="text-center mb-4">
+            <span class="brand-mark mx-auto mb-3">
+                <i class="bi bi-envelope-check"></i>
+            </span>
+            <h1 class="mb-2">Check your email</h1>
+            <p class="auth-note mb-0">Enter the six-digit verification code we sent to your registered email address. It expires in five minutes.</p>
+        </div>
+        <form asp-action="VerifyOtp" method="post">
+            <input asp-for="ChallengeId" type="hidden" />
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+            <div class="mb-4">
+                <label asp-for="Code" class="form-label"></label>
+                <input asp-for="Code" class="form-control text-center fs-4 fw-bold" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" />
+                <span asp-validation-for="Code" class="text-danger"></span>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">
+                <i class="bi bi-shield-check me-2"></i>Verify and continue
+            </button>
+        </form>
+        <p class="auth-note mt-4 mb-0 text-center">
+            <a asp-action="Login">
+                <i class="bi bi-arrow-left me-1"></i>Return to login
+            </a>
+        </p>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,57 @@
+@model SchoolSafetyManagementSystem.Models.Incident
+
+@{
+    Layout = null;
+    ViewData["Title"] = "Incident Report";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>Incident Report - @Model.IncidentReference</title>
+    <style>
+        body { font-family: Arial, sans-serif; color: #202124; margin: 2rem auto; max-width: 900px; }
+        h1 { margin-bottom: .25rem; }
+        .muted { color: #687078; }
+        .toolbar { margin: 1.5rem 0; }
+        .toolbar button, .toolbar a { padding: .6rem 1rem; margin-right: .5rem; cursor: pointer; }
+        dl { display: grid; grid-template-columns: 180px 1fr; gap: .75rem 1rem; }
+        dt { font-weight: bold; }
+        dd { margin: 0; white-space: pre-line; }
+        .section { border-top: 1px solid #d9dde1; margin-top: 1.5rem; padding-top: 1rem; }
+        @@media print { .toolbar { display: none; } body { margin: 0; } }
+    </style>
+</head>
+<body>
+    <div class="toolbar">
+        <button type="button" onclick="window.print()">Print / Save as PDF</button>
+        <a href="javascript:window.close()">Close</a>
+    </div>
+
+    <h1>School Safety Incident Report</h1>
+    <p class="muted">Reference: @Model.IncidentReference | Generated: @DateTime.Now.ToString("dd MMMM yyyy HH:mm")</p>
+
+    <div class="section">
+        <dl>
+            <dt>Title</dt><dd>@Model.Title</dd>
+            <dt>Category</dt><dd>@Model.Category?.Name</dd>
+            <dt>Incident date</dt><dd>@Model.IncidentDate.ToString("dd MMMM yyyy HH:mm")</dd>
+            <dt>Location</dt><dd>@(Model.LocationReference?.Name ?? Model.Location)</dd>
+            <dt>Reporter</dt><dd>@Model.ReporterName (@Model.ReporterContact)</dd>
+            <dt>Status</dt><dd>@Model.Status</dd>
+            <dt>Severity</dt><dd>@Model.Severity</dd>
+        </dl>
+    </div>
+
+    <div class="section">
+        <dl>
+            <dt>Description</dt><dd>@Model.Description</dd>
+            <dt>Resolution notes</dt><dd>@(Model.ResolutionNotes ?? "Not provided")</dd>
+            <dt>Witnesses</dt><dd>@(Model.Details?.Witnesses ?? "Not provided")</dd>
+            <dt>Actions taken</dt><dd>@(Model.Details?.ActionsTaken ?? "Not provided")</dd>
+            <dt>Outcome</dt><dd>@(Model.Details?.Outcome ?? "Not provided")</dd>
+        </dl>
+    </div>
+</body>
+</html>

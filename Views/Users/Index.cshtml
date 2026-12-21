@@ -1,0 +1,32 @@
+@model IEnumerable<SchoolSafetyManagementSystem.ViewModels.UserListItemViewModel>
+
+@{
+    ViewData["Title"] = "Users";
+}
+
+<div class="page-heading">
+    <div><h1>User management</h1><p>Create staff accounts, assign roles, and keep email addresses ready for OTP login.</p></div>
+    <a asp-action="Create" class="btn btn-primary"><i class="bi bi-person-plus me-2"></i>Add user</a>
+</div>
+
+<section class="surface-card table-card">
+    <div class="surface-card-header"><div><h2>System users</h2><span>Administrator-only account directory</span></div><span class="status-pill"><i class="bi bi-people-fill"></i> @Model.Count() users</span></div>
+    <div class="table-responsive"><table class="table modern-table align-middle">
+        <thead><tr><th>User</th><th>Email</th><th>Role</th><th>Email status</th><th class="text-end">Action</th></tr></thead>
+        <tbody>
+        @foreach (var user in Model)
+        {
+            var initials = string.Join(string.Empty, user.DisplayName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(part => part[0])).ToUpperInvariant();
+            <tr>
+                <td><div class="d-flex align-items-center gap-2"><span class="avatar avatar-sm">@initials</span><span class="incident-title">@user.DisplayName</span></div></td>
+                <td>@user.Email</td>
+                <td><span class="status-badge @(user.Role == "Administrator" ? "status-inprogress" : "status-reported")">@user.Role</span></td>
+                <td><span class="status-badge @(user.EmailConfirmed ? "status-resolved" : "status-closed")">@(user.EmailConfirmed ? "Confirmed" : "Pending")</span></td>
+                <td class="text-end"><a asp-action="Edit" asp-route-id="@user.UserId" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil me-1"></i>Edit</a></td>
+            </tr>
+        }
+        </tbody>
+    </table></div>
+</section>
+
+<div class="surface-card mt-3 p-3 d-flex align-items-start gap-3"><i class="bi bi-info-circle text-primary fs-5"></i><p class="muted-text mb-0">Users must have a real, accessible email address because login verification codes are sent through the configured SMTP service. Accounts are not deleted so incident history remains auditable.</p></div>

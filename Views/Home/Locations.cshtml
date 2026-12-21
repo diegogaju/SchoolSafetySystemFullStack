@@ -1,0 +1,13 @@
+@model IEnumerable<SchoolSafetyManagementSystem.Models.Location>
+
+@{
+    ViewData["Title"] = "Locations";
+}
+
+<div class="page-heading"><div><h1>School locations</h1><p>Active locations available when reporting an incident.</p></div><a asp-controller="Incidents" asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg me-2"></i>Report incident</a></div>
+<div class="row g-3">
+@foreach (var location in Model)
+{
+    <div class="col-md-6 col-xl-4"><div class="surface-card h-100 p-4 d-flex align-items-center gap-3"><span class="stat-icon" style="background:#ccfbf1;color:#0d9488;"><i class="bi bi-geo-alt-fill"></i></span><div><h2 class="h6 mb-1">@location.Name</h2><span class="status-badge @(location.IsActive ? "status-resolved" : "status-closed")">@(location.IsActive ? "Available" : "Inactive")</span></div></div></div>
+}
+</div>

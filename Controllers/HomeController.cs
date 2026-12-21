@@ -1,0 +1,97 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Mvc;
+using SchoolSafetyManagementSystem.Data;
+using SchoolSafetyManagementSystem.Models;
+using SchoolSafetyManagementSystem.ViewModels;
+using System.Diagnostics;
+
+namespace SchoolSafetyManagementSystem.Controllers
+{
+    [Authorize]
+    public class HomeController : Controller
+    {
+        private readonly ApplicationDbContext _context;
+
+        public HomeController(ApplicationDbContext context)
+        {
+            _context = context;
+        }
+
+        public async Task<IActionResult> Index()
+        {
+            var statusSummaries = await _context.Incidents
+                .AsNoTracking()
+                .GroupBy(incident => incident.Status)
+                .Select(group => new
+                {
+                    Status = group.Key,
+                    IncidentCount = group.Count()
+                })
+                .ToListAsync();
+
+            var dashboard = new DashboardViewModel
+            {
+                TotalIncidents = await _context.Incidents.CountAsync(),
+                ReportedIncidents = await _context.Incidents.CountAsync(incident => incident.Status == IncidentStatus.Reported),
+                UnderReviewIncidents = await _context.Incidents.CountAsync(incident => incident.Status == IncidentStatus.UnderReview),
+                InProgressIncidents = await _context.Incidents.CountAsync(incident => incident.Status == IncidentStatus.InProgress),
+                ResolvedIncidents = await _context.Incidents.CountAsync(incident => incident.Status == IncidentStatus.Resolved),
+                CategorySummaries = await _context.Incidents
+                    .AsNoTracking()
+                    .GroupBy(incident => incident.Category!.Name)
+                    .Select(group => new CategoryIncidentSummary
+                    {
+                        CategoryName = group.Key,
+                        IncidentCount = group.Count()
+                    })
+                    .OrderByDescending(summary => summary.IncidentCount)
+                    .ToListAsync(),
+                StatusSummaries = statusSummaries
+                    .Select(summary => new StatusIncidentSummary
+                    {
+                        StatusName = summary.Status.ToString(),
+                        IncidentCount = summary.IncidentCount
+                    })
+                    .OrderBy(summary => summary.StatusName)
+                    .ToList(),
+                RecentIncidents = await _context.Incidents
+                    .Include(incident => incident.Category)
+                    .Include(incident => incident.LocationReference)
+                    .AsNoTracking()
+                    .OrderByDescending(incident => incident.IncidentDate)
+                    .Take(5)
+                    .ToListAsync()
+            };
+
+            return View(dashboard);
+        }
+
+        public async Task<IActionResult> Categories()
+        {
+            return View(await _context.IncidentCategories
+                .AsNoTracking()
+                .OrderBy(category => category.Name)
+                .ToListAsync());
+        }
+
+        public async Task<IActionResult> Locations()
+        {
+            return View(await _context.Locations
+                .AsNoTracking()
+                .OrderBy(location => location.Name)
+                .ToListAsync());
+        }
+
+        public IActionResult Privacy()
+        {
+            return View();
+        }
+
+        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+        public IActionResult Error()
+        {
+            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+        }
+    }
+}

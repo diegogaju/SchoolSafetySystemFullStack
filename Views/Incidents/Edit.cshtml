@@ -1,0 +1,30 @@
+@model SchoolSafetyManagementSystem.ViewModels.IncidentFormViewModel
+
+@{
+    ViewData["Title"] = "Edit Incident";
+}
+
+<div class="page-heading">
+    <div>
+        <h1>Update incident</h1>
+        <p>Review the response details and keep this incident record current.</p>
+    </div>
+    <a asp-action="Details" asp-route-id="@Model.IncidentId" class="btn btn-outline-secondary">
+        <i class="bi bi-eye me-2"></i>View details
+    </a>
+</div>
+
+<form asp-action="Edit" method="post" class="form-card">
+    <input asp-for="IncidentId" type="hidden" />
+    <partial name="_Form" model="Model" />
+    <div class="form-actions">
+        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary">
+            <i class="bi bi-save2 me-2"></i>Save changes
+        </button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

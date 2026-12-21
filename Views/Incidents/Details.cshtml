@@ -1,0 +1,36 @@
+@model SchoolSafetyManagementSystem.Models.Incident
+
+@{
+    ViewData["Title"] = "Incident Details";
+}
+
+<div class="detail-hero">
+    <div><span class="eyebrow text-white-50">Incident record</span><h1>@Model.IncidentReference</h1><p>@Model.Title</p></div>
+    <div class="detail-actions d-flex flex-wrap gap-2"><a asp-action="Print" asp-route-id="@Model.IncidentId" target="_blank" class="btn"><i class="bi bi-printer me-1"></i>Print</a><a asp-action="Edit" asp-route-id="@Model.IncidentId" class="btn"><i class="bi bi-pencil me-1"></i>Edit</a><a asp-action="Index" class="btn"><i class="bi bi-arrow-left me-1"></i>Back</a></div>
+</div>
+
+<div class="detail-grid">
+    <section class="detail-card">
+        <h2><i class="bi bi-info-circle text-primary me-2"></i>Incident information</h2>
+        <div class="detail-list">
+            <div class="detail-item"><label>Category</label><span>@Model.Category?.Name</span></div>
+            <div class="detail-item"><label>Location</label><span><i class="bi bi-geo-alt text-primary me-1"></i>@(Model.LocationReference?.Name ?? Model.Location)</span></div>
+            <div class="detail-item"><label>Incident date</label><span>@Model.IncidentDate.ToString("dd MMMM yyyy, HH:mm")</span></div>
+            <div class="detail-item"><label>Reported by</label><span>@Model.ReporterName</span></div>
+            <div class="detail-item"><label>Contact</label><span>@(Model.ReporterContact ?? "Not provided")</span></div>
+            <div class="detail-item"><label>Created</label><span>@Model.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</span></div>
+        </div>
+        <hr class="my-4" /><h2>Description</h2><p class="detail-copy">@Model.Description</p>
+    </section>
+    <aside class="detail-card">
+        <h2><i class="bi bi-activity text-primary me-2"></i>Current status</h2>
+        <div class="d-flex flex-wrap gap-2 mb-4"><span class="status-badge status-@Model.Status.ToString().ToLowerInvariant()">@Model.Status</span><span class="severity-badge severity-@Model.Severity.ToString().ToLowerInvariant()">@Model.Severity severity</span></div>
+        <div class="detail-item mb-4"><label>Resolution notes</label><span class="detail-copy">@(Model.ResolutionNotes ?? "Not provided")</span></div>
+        <div class="detail-item"><label>Last updated</label><span>@(Model.UpdatedAt?.ToLocalTime().ToString("dd MMM yyyy, HH:mm") ?? "Not updated")</span></div>
+    </aside>
+</div>
+
+<section class="detail-card mt-3">
+    <h2><i class="bi bi-check2-square text-primary me-2"></i>Follow-up details</h2>
+    <div class="row g-4"><div class="col-md-4"><div class="detail-item"><label>Witnesses</label><span class="detail-copy">@(Model.Details?.Witnesses ?? "Not provided")</span></div></div><div class="col-md-4"><div class="detail-item"><label>Actions taken</label><span class="detail-copy">@(Model.Details?.ActionsTaken ?? "Not provided")</span></div></div><div class="col-md-4"><div class="detail-item"><label>Outcome</label><span class="detail-copy">@(Model.Details?.Outcome ?? "Not provided")</span></div></div></div>
+</section>

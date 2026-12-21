@@ -1,0 +1,29 @@
+@model SchoolSafetyManagementSystem.ViewModels.IncidentFormViewModel
+
+@{
+    ViewData["Title"] = "Report Incident";
+}
+
+<div class="page-heading">
+    <div>
+        <h1>Report a new incident</h1>
+        <p>Capture the details your safety team needs to respond quickly and document the outcome.</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-2"></i>Back to incidents
+    </a>
+</div>
+
+<form asp-action="Create" method="post" class="form-card">
+    <partial name="_Form" model="Model" />
+    <div class="form-actions">
+        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check2-circle me-2"></i>Save incident
+        </button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

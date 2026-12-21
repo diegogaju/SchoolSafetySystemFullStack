@@ -1,0 +1,23 @@
+@model SchoolSafetyManagementSystem.ViewModels.LoginViewModel
+
+@{
+    ViewData["Title"] = "Login";
+}
+
+<div class="auth-card">
+    <div class="auth-card-body">
+        <div class="mb-4"><span class="eyebrow">Secure staff access</span><h1 class="mt-2 mb-2">Welcome back</h1><p class="auth-note mb-0">Sign in to monitor incidents and coordinate your school safety response.</p></div>
+        @if (TempData["ErrorMessage"] is string errorMessage) { <div class="alert alert-danger"><i class="bi bi-exclamation-triangle me-2"></i>@errorMessage</div> }
+        <form asp-action="Login" method="post">
+            <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+            <div class="mb-3"><label asp-for="Email" class="form-label"></label><div class="input-group"><span class="input-group-text bg-transparent"><i class="bi bi-envelope text-primary"></i></span><input asp-for="Email" class="form-control" autocomplete="username" placeholder="you@school.org" /></div><span asp-validation-for="Email" class="text-danger"></span></div>
+            <div class="mb-3"><label asp-for="Password" class="form-label"></label><div class="input-group"><span class="input-group-text bg-transparent"><i class="bi bi-lock text-primary"></i></span><input asp-for="Password" class="form-control" autocomplete="current-password" placeholder="Enter your password" /></div><span asp-validation-for="Password" class="text-danger"></span></div>
+            <div class="form-check mb-4"><input asp-for="RememberMe" class="form-check-input" /><label asp-for="RememberMe" class="form-check-label small text-muted"></label></div>
+            <button type="submit" class="btn btn-primary w-100"><i class="bi bi-arrow-right-circle me-2"></i>Continue securely</button>
+        </form>
+        <p class="auth-note mt-4 mb-0 text-center"><i class="bi bi-shield-lock me-1"></i>A verification code will be sent to your registered email.</p>
+    </div>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

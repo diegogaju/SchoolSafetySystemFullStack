@@ -1,0 +1,122 @@
+@model SchoolSafetyManagementSystem.ViewModels.IncidentFormViewModel
+
+<div class="form-section">
+    <div class="form-section-heading">
+        <i class="bi bi-file-earmark-text"></i>
+        <div>
+            <h2>Incident overview</h2>
+            <p>Identify what happened and when it occurred.</p>
+        </div>
+    </div>
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label asp-for="IncidentReference" class="form-label"></label>
+            <input asp-for="IncidentReference" class="form-control" placeholder="e.g. INC-2026-001" />
+            <span asp-validation-for="IncidentReference" class="text-danger"></span>
+        </div>
+        <div class="col-md-8">
+            <label asp-for="Title" class="form-label"></label>
+            <input asp-for="Title" class="form-control" placeholder="Short description of the incident" />
+            <span asp-validation-for="Title" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="IncidentDate" class="form-label"></label>
+            <input asp-for="IncidentDate" class="form-control" />
+            <span asp-validation-for="IncidentDate" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="LocationId" class="form-label"></label>
+            <select asp-for="LocationId" asp-items="Model.Locations" class="form-select">
+                <option value="">Select a location</option>
+            </select>
+            <span asp-validation-for="LocationId" class="text-danger"></span>
+        </div>
+    </div>
+</div>
+
+<div class="form-section">
+    <div class="form-section-heading">
+        <i class="bi bi-sliders2"></i>
+        <div>
+            <h2>Classification and ownership</h2>
+            <p>Help the team prioritize and route this report.</p>
+        </div>
+    </div>
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="CategoryId" class="form-label"></label>
+            <select asp-for="CategoryId" asp-items="Model.Categories" class="form-select">
+                <option value="">Select a category</option>
+            </select>
+            <span asp-validation-for="CategoryId" class="text-danger"></span>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="Status" class="form-label"></label>
+            <select asp-for="Status" asp-items="Html.GetEnumSelectList<SchoolSafetyManagementSystem.Models.IncidentStatus>()
+                " class="form-select"></select>
+            <span asp-validation-for="Status" class="text-danger"></span>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="Severity" class="form-label"></label>
+            <select asp-for="Severity" asp-items="Html.GetEnumSelectList<SchoolSafetyManagementSystem.Models.IncidentSeverity>()
+                " class="form-select"></select>
+            <span asp-validation-for="Severity" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="ReporterName" class="form-label"></label>
+            <input asp-for="ReporterName" class="form-control" placeholder="Person who reported the incident" />
+            <span asp-validation-for="ReporterName" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="ReporterContact" class="form-label"></label>
+            <input asp-for="ReporterContact" class="form-control" placeholder="Email or phone (optional)" />
+            <span asp-validation-for="ReporterContact" class="text-danger"></span>
+        </div>
+    </div>
+</div>
+
+<div class="form-section">
+    <div class="form-section-heading">
+        <i class="bi bi-chat-left-text"></i>
+        <div>
+            <h2>What happened?</h2>
+            <p>Provide a clear account that can be used during review.</p>
+        </div>
+    </div>
+    <label asp-for="Description" class="form-label"></label>
+    <textarea asp-for="Description" class="form-control" rows="6" placeholder="Describe the incident, people involved and immediate context..."></textarea>
+    <span asp-validation-for="Description" class="text-danger"></span>
+</div>
+
+<div class="form-section">
+    <div class="form-section-heading">
+        <i class="bi bi-check2-square"></i>
+        <div>
+            <h2>Follow-up and resolution</h2>
+            <p>Record the response, witnesses and outcome as the case progresses.</p>
+        </div>
+    </div>
+    <div class="row g-3">
+        <div class="col-12">
+            <label asp-for="ResolutionNotes" class="form-label"></label>
+            <textarea asp-for="ResolutionNotes" class="form-control" rows="3" placeholder="Add resolution notes when available..."></textarea>
+            <span asp-validation-for="ResolutionNotes" class="text-danger"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Witnesses" class="form-label"></label>
+            <textarea asp-for="Witnesses" class="form-control" rows="3" placeholder="List witnesses or write 'None'..."></textarea>
+            <span asp-validation-for="Witnesses" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="ActionsTaken" class="form-label"></label>
+            <textarea asp-for="ActionsTaken" class="form-control" rows="4" placeholder="What actions were taken?"></textarea>
+            <span asp-validation-for="ActionsTaken" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Outcome" class="form-label"></label>
+            <textarea asp-for="Outcome" class="form-control" rows="4" placeholder="What was the outcome or next step?"></textarea>
+            <span asp-validation-for="Outcome" class="text-danger"></span>
+        </div>
+    </div>
+</div>
