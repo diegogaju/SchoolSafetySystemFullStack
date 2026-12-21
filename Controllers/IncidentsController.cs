@@ -20,6 +20,9 @@ public class IncidentsController : Controller
         _context = context;
     }
 
+    /// <summary>
+    /// Displays a filterable, searchable list of all incidents ordered by date descending.
+    /// </summary>
     public async Task<IActionResult> Index(string? searchTerm, IncidentStatus? status, int? categoryId)
     {
         var query = _context.Incidents
@@ -59,6 +62,9 @@ public class IncidentsController : Controller
         return View(await query.OrderByDescending(incident => incident.IncidentDate).ToListAsync());
     }
 
+    /// <summary>
+    /// Exports the current filtered incident list as a downloadable CSV file.
+    /// </summary>
     public async Task<IActionResult> ExportCsv(string? searchTerm, IncidentStatus? status, int? categoryId)
     {
         var query = _context.Incidents
@@ -108,6 +114,9 @@ public class IncidentsController : Controller
         return File(Encoding.UTF8.GetBytes(csv.ToString()), "text/csv", $"school-safety-incidents-{DateTime.UtcNow:yyyyMMddHHmmss}.csv");
     }
 
+    /// <summary>
+    /// Returns a print-friendly view of a single incident by its ID.
+    /// </summary>
     public async Task<IActionResult> Print(int? id)
     {
         if (id is null)
@@ -125,6 +134,9 @@ public class IncidentsController : Controller
         return incident is null ? NotFound() : View(incident);
     }
 
+    /// <summary>
+    /// Displays the full details of a single incident including category, location, and detail records.
+    /// </summary>
     public async Task<IActionResult> Details(int? id)
     {
         if (id is null)
@@ -142,6 +154,9 @@ public class IncidentsController : Controller
         return incident is null ? NotFound() : View(incident);
     }
 
+    /// <summary>
+    /// Renders the incident creation form with populated dropdowns.
+    /// </summary>
     public async Task<IActionResult> Create()
     {
         var viewModel = new IncidentFormViewModel();
@@ -149,6 +164,9 @@ public class IncidentsController : Controller
         return View(viewModel);
     }
 
+    /// <summary>
+    /// Handles incident creation form submission, validates business rules, and persists the new incident.
+    /// </summary>
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(IncidentFormViewModel viewModel)
@@ -209,6 +227,9 @@ public class IncidentsController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    /// <summary>
+    /// Renders the edit form pre-populated with the existing incident data.
+    /// </summary>
     public async Task<IActionResult> Edit(int? id)
     {
         if (id is null)
@@ -229,6 +250,9 @@ public class IncidentsController : Controller
         return View(viewModel);
     }
 
+    /// <summary>
+    /// Handles the edit form submission and updates the incident and its detail record.
+    /// </summary>
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, IncidentFormViewModel viewModel)
@@ -297,6 +321,9 @@ public class IncidentsController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    /// <summary>
+    /// Displays the delete confirmation page for an incident. Restricted to Administrators.
+    /// </summary>
     [Authorize(Roles = "Administrator")]
     public async Task<IActionResult> Delete(int? id)
     {
@@ -314,6 +341,9 @@ public class IncidentsController : Controller
         return incident is null ? NotFound() : View(incident);
     }
 
+    /// <summary>
+    /// Confirms and permanently deletes an incident. Restricted to Administrators.
+    /// </summary>
     [HttpPost, ActionName("Delete")]
     [Authorize(Roles = "Administrator")]
     [ValidateAntiForgeryToken]
