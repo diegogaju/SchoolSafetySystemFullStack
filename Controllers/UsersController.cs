@@ -24,6 +24,9 @@ public class UsersController : Controller
         _roleManager = roleManager;
     }
 
+    /// <summary>
+    /// Displays a list of all users with their assigned roles.
+    /// </summary>
     public async Task<IActionResult> Index()
     {
         var users = await _userManager.Users
@@ -48,6 +51,9 @@ public class UsersController : Controller
         return View(items);
     }
 
+    /// <summary>
+    /// Renders the user creation form with available roles.
+    /// </summary>
     public async Task<IActionResult> Create()
     {
         var model = new UserFormViewModel();
@@ -55,6 +61,9 @@ public class UsersController : Controller
         return View(model);
     }
 
+    /// <summary>
+    /// Handles user creation form submission, creates the Identity user, and assigns the selected role.
+    /// </summary>
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(UserFormViewModel model)
@@ -104,6 +113,9 @@ public class UsersController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    /// <summary>
+    /// Renders the edit form pre-populated with the existing user data and current role.
+    /// </summary>
     public async Task<IActionResult> Edit(string? id)
     {
         if (string.IsNullOrWhiteSpace(id))
@@ -129,6 +141,9 @@ public class UsersController : Controller
         return View(model);
     }
 
+    /// <summary>
+    /// Handles the edit form submission, updates user details, and reassigns the role if changed.
+    /// </summary>
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(string id, UserFormViewModel model)
