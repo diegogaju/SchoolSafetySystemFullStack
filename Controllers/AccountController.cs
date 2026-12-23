@@ -34,6 +34,9 @@ public class AccountController : Controller
         _logger = logger;
     }
 
+    /// <summary>
+    /// Renders the login page.
+    /// </summary>
     [AllowAnonymous]
     public IActionResult Login(string? returnUrl = null)
     {
@@ -41,6 +44,9 @@ public class AccountController : Controller
         return View(new LoginViewModel());
     }
 
+    /// <summary>
+    /// Validates credentials, generates a one-time code, and redirects to OTP verification.
+    /// </summary>
     [HttpPost]
     [AllowAnonymous]
     [ValidateAntiForgeryToken]
@@ -90,6 +96,9 @@ public class AccountController : Controller
         return View(viewModel);
     }
 
+    /// <summary>
+    /// Renders the OTP verification page for the given challenge session.
+    /// </summary>
     [AllowAnonymous]
     public IActionResult VerifyOtp(string challengeId)
     {
@@ -105,6 +114,9 @@ public class AccountController : Controller
         });
     }
 
+    /// <summary>
+    /// Validates the submitted OTP code and signs the user in on success.
+    /// </summary>
     [HttpPost]
     [AllowAnonymous]
     [ValidateAntiForgeryToken]
@@ -141,6 +153,9 @@ public class AccountController : Controller
             : RedirectToAction("Index", "Home");
     }
 
+    /// <summary>
+    /// Signs the current user out and redirects to the home page.
+    /// </summary>
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Logout()
@@ -149,6 +164,9 @@ public class AccountController : Controller
         return RedirectToAction("Index", "Home");
     }
 
+    /// <summary>
+    /// Returns the access denied page when a user lacks the required role.
+    /// </summary>
     [AllowAnonymous]
     public IActionResult AccessDenied()
     {
