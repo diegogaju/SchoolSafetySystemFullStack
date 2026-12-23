@@ -18,6 +18,10 @@ namespace SchoolSafetyManagementSystem.Controllers
             _context = context;
         }
 
+        /// <summary>
+        /// Builds and displays the main dashboard with incident counts by status,
+        /// category summaries, and the 5 most recent incidents.
+        /// </summary>
         public async Task<IActionResult> Index()
         {
             var statusSummaries = await _context.Incidents
@@ -67,6 +71,9 @@ namespace SchoolSafetyManagementSystem.Controllers
             return View(dashboard);
         }
 
+        /// <summary>
+        /// Displays all incident categories ordered alphabetically.
+        /// </summary>
         public async Task<IActionResult> Categories()
         {
             return View(await _context.IncidentCategories
@@ -75,6 +82,9 @@ namespace SchoolSafetyManagementSystem.Controllers
                 .ToListAsync());
         }
 
+        /// <summary>
+        /// Displays all school locations ordered alphabetically.
+        /// </summary>
         public async Task<IActionResult> Locations()
         {
             return View(await _context.Locations
@@ -83,11 +93,17 @@ namespace SchoolSafetyManagementSystem.Controllers
                 .ToListAsync());
         }
 
+        /// <summary>
+        /// Returns the privacy policy page.
+        /// </summary>
         public IActionResult Privacy()
         {
             return View();
         }
 
+        /// <summary>
+        /// Returns the error view with the current request ID for diagnostics.
+        /// </summary>
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {
