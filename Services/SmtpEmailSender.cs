@@ -4,12 +4,20 @@ using Microsoft.Extensions.Options;
 
 namespace SchoolSafetyManagementSystem.Services;
 
+/// <summary>
+/// Sends OTP verification emails via SMTP.
+/// Requires Smtp section to be configured in appsettings or user secrets.
+/// </summary>
 public sealed class SmtpEmailSender(
     IOptions<SmtpOptions> options,
     ILogger<SmtpEmailSender> logger) : IEmailSender
 {
     private readonly SmtpOptions _options = options.Value;
 
+    /// <summary>
+    /// Builds and sends an HTML email containing the one-time verification code.
+    /// Throws if SMTP is disabled or misconfigured.
+    /// </summary>
     public async Task SendOtpAsync(string recipientEmail, string code, CancellationToken cancellationToken = default)
     {
         if (!_options.Enabled)
