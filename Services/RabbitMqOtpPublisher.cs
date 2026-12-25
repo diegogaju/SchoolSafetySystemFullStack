@@ -5,12 +5,21 @@ using RabbitMQ.Client;
 
 namespace SchoolSafetyManagementSystem.Services;
 
+/// <summary>
+/// Publishes OTP login events to a RabbitMQ queue so a separate
+/// notification service can deliver them independently of the web app.
+/// Falls back gracefully when RabbitMQ is unavailable in development.
+/// </summary>
 public sealed class RabbitMqOtpPublisher(
     IOptions<RabbitMqOptions> options,
     ILogger<RabbitMqOtpPublisher> logger) : IRabbitMqOtpPublisher
 {
     private readonly RabbitMqOptions _options = options.Value;
 
+    /// <summary>
+    /// Serialises the OTP event payload and publishes it to the configured queue.
+    /// Logs a warning and returns without throwing if the broker is unreachable.
+    /// </summary>
     public Task PublishAsync(string email, string code, CancellationToken cancellationToken = default)
     {
         if (!_options.Enabled)
