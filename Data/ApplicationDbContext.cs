@@ -4,6 +4,11 @@ using SchoolSafetyManagementSystem.Models;
 
 namespace SchoolSafetyManagementSystem.Data;
 
+/// <summary>
+/// EF Core database context for the School Safety Management System.
+/// Extends IdentityDbContext to include ASP.NET Core Identity tables
+/// alongside the application's own domain tables.
+/// </summary>
 public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 {
     public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
@@ -12,13 +17,14 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     }
 
     public DbSet<Incident> Incidents => Set<Incident>();
-
     public DbSet<IncidentCategory> IncidentCategories => Set<IncidentCategory>();
-
     public DbSet<Location> Locations => Set<Location>();
-
     public DbSet<IncidentDetail> IncidentDetails => Set<IncidentDetail>();
 
+    /// <summary>
+    /// Configures entity relationships, column constraints, and seeds
+    /// the default categories and locations on first migration.
+    /// </summary>
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
