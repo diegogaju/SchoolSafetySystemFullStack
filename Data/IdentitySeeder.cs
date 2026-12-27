@@ -3,8 +3,17 @@ using SchoolSafetyManagementSystem.Models;
 
 namespace SchoolSafetyManagementSystem.Data;
 
+/// <summary>
+/// Runs once at startup to ensure the required roles and default
+/// admin/staff accounts exist. Credentials are read from configuration
+/// so they are never hardcoded in source.
+/// </summary>
 public static class IdentitySeeder
 {
+    /// <summary>
+    /// Creates the Administrator and SafetyStaff roles if they are missing,
+    /// then seeds the two default users defined in appsettings or user secrets.
+    /// </summary>
     public static async Task SeedAsync(IServiceProvider services, IConfiguration configuration)
     {
         var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
