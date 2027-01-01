@@ -4,8 +4,14 @@ using SchoolSafetyManagementSystem.Models;
 
 namespace SchoolSafetyManagementSystem.ViewModels;
 
+/// <summary>
+/// ViewModel used for both creating and editing an incident.
+/// Combines the core incident fields with the optional detail fields
+/// (witnesses, actions taken, outcome) so the form stays on one page.
+/// </summary>
 public class IncidentFormViewModel
 {
+    // 0 on create, populated on edit
     public int IncidentId { get; set; }
 
     [Required]
